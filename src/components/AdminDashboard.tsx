@@ -34,6 +34,8 @@ export const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
   const fetchingRef = useRef(false);
+  const competitorsRef = useRef<CompetitorWithScreenshot[]>([]);
+  competitorsRef.current = competitors;
   const channelsRef = useRef<ReturnType<typeof supabase.channel>[]>([]);
   
   const { notificationPermission, requestPermission } = useAdminNotifications();
@@ -101,17 +103,23 @@ export const AdminDashboard = () => {
     roomNames.forEach(room => {
       const channel = supabase.channel(`live-screenshots-${room}`, {
         config: {
+          private: true,
           broadcast: { self: false },
         },
       });
 
       channel.on('broadcast', { event: 'screenshot' }, (payload) => {
-        const { competitorId, imageData } = payload.payload as {
+        const { competitorId, userId, imageData } = payload.payload as {
           competitorId: string;
           userId: string;
           imageData: string;
           timestamp: number;
         };
+
+        // Ignore frames that don't match a known competitor in this room
+        const known = competitorsRef.current.find(c => c.id === competitorId);
+        if (!known || known.user_id !== userId || known.room !== room) return;
+        if (typeof imageData !== 'string' || !imageData.startsWith('data:image/')) return;
 
         setLiveScreenshots(prev => {
           const newMap = new Map(prev);

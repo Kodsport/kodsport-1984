@@ -130,13 +130,9 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // 2. Broadcast admin-alerts via Realtime (server-side, not spoofable by clients)
-    const adminChannel = serviceClient.channel("admin-alerts");
-    await adminChannel.subscribe();
+    const adminChannel = serviceClient.channel("admin-alerts", { config: { private: true } });
 
-    adminChannel.send({
-      type: "broadcast",
-      event: "alert",
-      payload: {
+    await adminChannel.httpSend("alert", {
         type,
         competitorId: competitor.id,
         competitorName,
@@ -145,7 +141,6 @@ const handler = async (req: Request): Promise<Response> => {
         message: type === "devtools"
           ? `${competitorName} opened developer tools (Inspect Element)`
           : `${competitorName} stopped their screen recording`,
-      },
     });
 
     // Clean up channel after sending

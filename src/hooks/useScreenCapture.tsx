@@ -82,16 +82,13 @@ export const useScreenCapture = () => {
 
     // Broadcast via Supabase Realtime channel (WebSocket, not REST API)
     if (channelRef.current) {
-      channelRef.current.send({
-        type: 'broadcast',
-        event: 'screenshot',
-        payload: {
-          competitorId: state.competitorId,
-          userId: user.id,
-          imageData,
-          timestamp: Date.now(),
-        },
-      });
+      // Send over REST to a private channel: contestants never join (no read access)
+      channelRef.current.httpSend('screenshot', {
+        competitorId: state.competitorId,
+        userId: user.id,
+        imageData,
+        timestamp: Date.now(),
+      }).catch((err) => console.error('Live frame send failed:', err));
     }
   }, [user, state.competitorId, captureImageForBroadcast]);
 
@@ -312,10 +309,10 @@ export const useScreenCapture = () => {
       // Create broadcast channel for live screenshots
       const channel = supabase.channel(`live-screenshots-${room}`, {
         config: {
+          private: true,
           broadcast: { self: false },
         },
       });
-      await channel.subscribe();
       channelRef.current = channel;
 
       setState({

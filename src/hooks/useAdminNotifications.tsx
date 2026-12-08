@@ -65,6 +65,7 @@ export const useAdminNotifications = () => {
 
     const channel = supabase.channel('admin-alerts', {
       config: {
+        private: true,
         broadcast: { self: false },
       },
     });
