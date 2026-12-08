@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Online competitors can send broadcasts" ON realtime.messages;

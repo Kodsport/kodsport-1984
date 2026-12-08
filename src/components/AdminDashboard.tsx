@@ -109,16 +109,15 @@ export const AdminDashboard = () => {
       });
 
       channel.on('broadcast', { event: 'screenshot' }, (payload) => {
-        const { competitorId, userId, imageData } = payload.payload as {
+        const { competitorId, imageData } = payload.payload as {
           competitorId: string;
-          userId: string;
           imageData: string;
           timestamp: number;
         };
 
         // Ignore frames that don't match a known competitor in this room
         const known = competitorsRef.current.find(c => c.id === competitorId);
-        if (!known || known.user_id !== userId || known.room !== room) return;
+        if (!known || known.room !== room) return;
         if (typeof imageData !== 'string' || !imageData.startsWith('data:image/')) return;
 
         setLiveScreenshots(prev => {

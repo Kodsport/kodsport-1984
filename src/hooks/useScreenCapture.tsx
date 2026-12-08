@@ -85,7 +85,6 @@ export const useScreenCapture = () => {
       // Send over REST to a private channel: contestants never join (no read access)
       channelRef.current.httpSend('screenshot', {
         competitorId: state.competitorId,
-        userId: user.id,
         imageData,
         timestamp: Date.now(),
       }).catch((err) => console.error('Live frame send failed:', err));
